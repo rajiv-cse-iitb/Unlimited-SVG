@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unlimited SVG · CPU</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111318; --panel:#1a1d25; --line:#303542; --ink:#f6f7fb; --muted:#9da5b5; --accent:#a7f36b; }
+    * { box-sizing:border-box } body { margin:0; background:radial-gradient(circle at 10% 0,#242b3a 0,#111318 38%); color:var(--ink); font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif }
+    main { max-width:1180px; margin:auto; padding:56px 24px 64px } .eyebrow { color:var(--accent); letter-spacing:.12em; text-transform:uppercase; font-size:12px; font-weight:700 }
+    h1 { font-size:clamp(36px,7vw,76px); line-height:.98; letter-spacing:-.06em; margin:12px 0 18px; max-width:720px } .intro { color:var(--muted); max-width:650px; font-size:17px }
+    .grid { display:grid; grid-template-columns:360px 1fr; gap:18px; margin-top:38px } .card { background:rgba(26,29,37,.9); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 20px 80px #0003 }
+    label { display:block; margin:16px 0 7px; color:var(--muted); font-size:13px } input,select,button { width:100%; border-radius:10px; border:1px solid var(--line); padding:11px 12px; background:#11141a; color:var(--ink); font:inherit } input[type=file] { padding:9px }
+    button { margin-top:20px; background:var(--accent); color:#111; border:0; font-weight:800; cursor:pointer } button:disabled { opacity:.45; cursor:wait }
+    .drop { border:1px dashed #596175; border-radius:12px; padding:24px 14px; text-align:center } .drop small { display:block; color:var(--muted); margin-top:4px }
+    .preview { min-height:470px; display:grid; grid-template-rows:1fr auto; gap:14px } .compare { min-height:380px; display:grid; grid-template-columns:1fr 1fr; gap:10px } .canvas { min-height:380px; display:grid; grid-template-rows:auto 1fr; place-items:center; border-radius:12px; background:repeating-conic-gradient(#222733 0 25%,#1d222d 0 50%) 50%/24px 24px; overflow:hidden; padding:10px } .caption { width:100%; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.1em; align-self:start } .art { max-width:100%; max-height:340px; display:none; object-fit:contain } .empty { color:var(--muted); text-align:center; padding:40px } .toolbar { display:flex; gap:10px; align-items:center } .toolbar a { color:#111; text-decoration:none; background:var(--accent); padding:9px 13px; border-radius:9px; font-weight:700; display:none }
+    pre { max-height:145px; overflow:auto; margin:0; padding:13px; background:#0d0f14; color:#c8d0df; border-radius:10px; white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace,SFMono-Regular,monospace } .status { color:var(--muted); min-height:24px } @media(max-width:800px){.grid{grid-template-columns:1fr}.preview{min-height:400px}.compare{grid-template-columns:1fr 1fr}.canvas{min-height:260px}.art{max-height:220px}}
+  </style>
+</head>
+<body><main>
+  <div class="eyebrow">Unlimited SVG · local CPU</div>
+  <h1>Turn an image into editable SVG.</h1>
+  <p class="intro">Drop in an image, choose the model canvas size, and watch the generated SVG arrive live</p>
+  <section class="grid">
+    <form class="card" id="form">
+      <div class="drop"><input id="image" name="image" type="file" accept="image/*" required /><small>PNG, JPG, WEBP or another Pillow-readable image</small></div>
+      <label for="size">Output detail / model size</label><select id="size" name="input_size"><option value="512">512 × 512 · low memory</option><option value="640">640 × 640</option><option value="1024">1024 × 1024 · detailed</option><option value="2048">2048 × 2048 · highest detail</option></select>
+      <label for="interval">Live preview update interval</label><select id="interval"><option value="5">Every 5 seconds</option><option value="10">Every 10 seconds</option><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option></select>
+      <label for="tokens">Maximum SVG tokens</label><select id="tokens" name="max_new_tokens"><option value="10000">10K tokens</option><option value="20000">20K tokens</option><option value="30000" selected>30K tokens</option><option value="40000">40K tokens</option><option value="50000">50K tokens</option></select>
+      <button id="submit">Generate SVG</button><button id="retry" type="button" style="display:none;background:#303746;color:#fff">Retry with more tokens</button><div class="status" id="status"></div>
+    </form>
+    <div class="card preview"><div class="compare"><div class="canvas"><div class="caption">Input image</div><div class="empty" id="inputEmpty">Select an image to preview it.</div><img class="art" id="inputPreview" alt="Uploaded input" /></div><div class="canvas"><div class="caption">Generated SVG</div><div class="empty" id="empty">Your generated artwork will appear here.</div><img class="art" id="output" alt="Generated SVG preview" /></div></div><div><div class="toolbar"><a id="download">Download SVG</a><span class="status" id="progress"></span></div><pre id="log">Live model output will stream here…</pre></div></div>
+  </section>
+</main><script>
+const form=document.querySelector('#form'), submit=document.querySelector('#submit'), retry=document.querySelector('#retry'), status=document.querySelector('#status'), progress=document.querySelector('#progress'), log=document.querySelector('#log'), input=document.querySelector('#image'), inputPreview=document.querySelector('#inputPreview'), inputEmpty=document.querySelector('#inputEmpty'), output=document.querySelector('#output'), empty=document.querySelector('#empty'), download=document.querySelector('#download'), interval=document.querySelector('#interval');
+let rawLive='', liveTimer=null, previewUrl=null;
+let inputUrl=null;
+input.addEventListener('change', () => { const file=input.files[0]; if(!file) return; if(inputUrl) URL.revokeObjectURL(inputUrl); inputUrl=URL.createObjectURL(file); inputPreview.src=inputUrl; inputPreview.style.display='block'; inputEmpty.style.display='none'; });
+function validPartialSvg(text) {
+  const start=text.search(/<svg\b/i); if(start<0) return null;
+  let svg=text.slice(start); const lastEnd=svg.lastIndexOf('>'); if(lastEnd<0) return null; svg=svg.slice(0,lastEnd+1);
+  if(!/<\/svg>\s*$/i.test(svg)) {
+    const stack=[]; const tags=/<(\/)?([a-zA-Z][\w:.-]*)(?:\s[^<>]*?)?(\/?)>/g; let m;
+    while((m=tags.exec(svg))) { const name=m[2].toLowerCase(); if(m[1]) { const i=stack.lastIndexOf(name); if(i>=0) stack.splice(i,1); } else if(!m[3] && name!=='svg') stack.push(name); }
+    svg += stack.reverse().map(name=>`</${name}>`).join('') + '</svg>';
+  }
+  const parsed=new DOMParser().parseFromString(svg,'image/svg+xml');
+  return parsed.querySelector('parsererror') ? null : svg;
+}
+function showSvg(svg) { if(previewUrl) URL.revokeObjectURL(previewUrl); previewUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})); output.src=previewUrl; output.style.display='block'; empty.style.display='none'; }
+function renderLive() { const svg=validPartialSvg(rawLive); if(!svg) return; showSvg(svg); }
+form.addEventListener('submit', async e => { e.preventDefault(); submit.disabled=true; retry.style.display='none'; status.textContent='Uploading…'; log.textContent=''; output.style.display='none'; empty.style.display='block'; download.style.display='none';
+  try { const r=await fetch('/api/generate',{method:'POST',body:new FormData(form)}); const data=await r.json(); if(!r.ok) throw Error(data.detail||'Upload failed'); status.textContent='Generating on CPU…'; rawLive=''; liveTimer=setInterval(renderLive,Number(interval.value)*1000); const es=new EventSource(`/api/jobs/${data.job_id}/events`);
+    es.onmessage=event=>{ const x=JSON.parse(event.data); if(x.type==='status') status.textContent=x.message; if(x.type==='progress') progress.textContent=`${x.tokens}${x.total?` / ${x.total}`:''} tokens`; if(x.type==='text') { rawLive += x.text; log.textContent += x.text; log.scrollTop=log.scrollHeight; } if(x.type==='complete'){ clearInterval(liveTimer); showSvg(x.svg); } if(x.type==='done'){ clearInterval(liveTimer); download.href=x.download; download.style.display='inline-block'; status.textContent='Done'; submit.disabled=false; es.close(); } if(x.type==='error'){ clearInterval(liveTimer); status.textContent='Error: '+x.message; submit.disabled=false; if(x.partial_download){ download.href=x.partial_download; download.textContent='Download partial SVG'; download.style.display='inline-block'; retry.textContent=`Retry with ${x.suggested_tokens} tokens`; retry.style.display='block'; retry.onclick=()=>{ document.querySelector('#tokens').value=x.suggested_tokens; form.requestSubmit(); }; } es.close(); } };
+  } catch(err) { status.textContent='Error: '+err.message; submit.disabled=false; }
+});
+</script></body></html>

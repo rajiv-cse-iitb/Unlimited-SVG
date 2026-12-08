@@ -1,0 +1,5 @@
+# Pinned for reproducible local web-server installs on Python 3.12.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pillow==13.0.0

@@ -1,0 +1,7 @@
+# Pinned vLLM environment for infer_vllm.py. Requires a compatible NVIDIA
+# driver and CUDA runtime; vLLM supplies its remaining transitive dependencies.
+vllm==0.33.0
+torch==2.14.0
+nvidia-cudnn-cu13==9.24.0.43
+openai==3.60.0
+pillow==13.0.0
