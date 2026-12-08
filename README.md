@@ -6,7 +6,7 @@
 
 <hr>
 
-<h1 align="center">Unlimited SVG Works</h1>
+<h1 align="center">Unlimited SVG </h1>
 
 Project repository: [github.com/rajiv-cse-iitb/Unlimited-SVG](https://github.com/rajiv-cse-iitb/Unlimited-SVG)
 
