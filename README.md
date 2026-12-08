@@ -173,12 +173,27 @@ same CPU model path and preprocessing, accepts an uploaded image, streams token
 output and progress over Server-Sent Events, previews the finished SVG, and
 provides a download link.
 
+The web UI requires x86-64 Linux, Python 3.12, `uv`, a local model directory,
+and enough RAM for the selected model and canvas size. When using GGUF weights,
+install `llama-mtmd-cli` from llama.cpp and keep it on `PATH`.
+
 Install the web-only dependencies into the CPU environment and start it from
 the repository root:
 
 ```bash
+uv venv .venv-svg-hf --python 3.12
+uv pip install --python .venv-svg-hf/bin/python -r requirements-hf.txt
 uv pip install --python .venv-svg-hf/bin/python -r requirements-web.txt
 .venv-svg-hf/bin/uvicorn web_app:app --host 127.0.0.1 --port 8000
+```
+
+If the model is stored outside the default `models/unlimited-svg` directory,
+set `UNLIMITED_SVG_MODEL_PATH`. For a non-standard llama.cpp executable, set
+`LLAMA_MTMD_CLI` to its path:
+
+```bash
+export UNLIMITED_SVG_MODEL_PATH=/path/to/unlimited-svg
+export LLAMA_MTMD_CLI=/path/to/llama-mtmd-cli
 ```
 
 The repository targets Python 3.12 (`.python-version`). The complete pinned
@@ -193,6 +208,13 @@ before `</svg>`, the web UI keeps a downloadable `unlimited-svg.partial.svg`
 and offers a retry with a larger token budget. This is a restart with more
 tokens; the current llama.cpp/Transformers path does not support token-level
 resume from a partially decoded sequence.
+
+The supported canvas sizes are 512, 640, 1024, and 2048 pixels. The server
+binds to localhost by default; if you expose it on a local network, use
+`--host 0.0.0.0` with appropriate firewall and access controls. Uploaded files
+and generated job files are stored in a temporary directory. If generation
+stops before producing a complete SVG, the UI may offer a retry with a larger
+token budget.
 
 ### vLLM
 
