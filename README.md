@@ -8,6 +8,8 @@
 
 <h1 align="center">Unlimited SVG Works</h1>
 
+Project repository: [github.com/rajiv-cse-iitb/Unlimited-SVG](https://github.com/rajiv-cse-iitb/Unlimited-SVG)
+
 <div align="center">
   <a href="https://github.com/baidu/Unlimited-SVG">
     <img alt="GitHub" src="https://img.shields.io/badge/GitHub-Code-181717?logo=github&logoColor=white" />

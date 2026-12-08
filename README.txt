@@ -4,6 +4,8 @@ Unlimited SVG - Local Web Server
 This repository includes a small local web UI for running the CPU inference
 worker and converting an uploaded image into an editable SVG.
 
+Project repository: https://github.com/rajiv-cse-iitb/Unlimited-SVG
+
 Requirements
 ------------
 
