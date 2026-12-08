@@ -11,10 +11,10 @@
 Project repository: [github.com/rajiv-cse-iitb/Unlimited-SVG](https://github.com/rajiv-cse-iitb/Unlimited-SVG)
 
 <div align="center">
-  <a href="https://github.com/baidu/Unlimited-SVG">
+  <a href="https://github.com/rajiv-cse-iitb/Unlimited-SVG">
     <img alt="GitHub" src="https://img.shields.io/badge/GitHub-Code-181717?logo=github&logoColor=white" />
   </a>
-  <a href="https://huggingface.co/baidu/Unlimited-SVG">
+  <a href="https://huggingface.co/rkv1990/Unlimited-SVG">
     <img alt="Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-ffc107?color=ffc107&logoColor=white" />
   </a>
   <a href="https://Unlimited-SVG.github.io" target="_blank">
@@ -35,12 +35,6 @@ Project repository: [github.com/rajiv-cse-iitb/Unlimited-SVG](https://github.com
 </div>
 
 
-## Release
-
-- [2026/12/01] 🤝 Thanks to [AK](https://x.com/_akhaliq) and [Hugging Face](https://huggingface.co/) for creating a demo for us. It is now available at [Hugging Face Spaces](https://huggingface.co/spaces/akhaliq/Unlimited-SVG-ZeroGPU).
-- [2026/12/01] 🤝 Thanks to the [ModelScope community](https://github.com/modelscope) for their support. Our model is now available at [ModelScope](https://modelscope.cn/models/baidu/Unlimited-SVG).
-- [2026/12/01] 🚀 We present [Unlimited-SVG](https://github.com/baidu/Unlimited-SVG/), a multimodal model that redraws any image as a structured, editable SVG using just 0.5B activated parameters.
-
 ## Overview
 
 Generating a complete SVG for a complex image often exceeds 10,000 tokens—a long-context regime where large models quickly become slow and prohibitive. Built on DeepSeek-OCR, Unlimited SVG breaks this bottleneck from both ends.
@@ -52,7 +46,7 @@ On the decoding side, its mixture-of-experts (MoE) architecture activates only ~
 ## Inference
 
 Run from the repository root on x86-64 Linux with `uv`, a compatible NVIDIA
-driver, and a free BF16-capable GPU. Use the Hugging Face model `baidu/Unlimited-SVG`, which supports
+driver, and a free BF16-capable GPU. Use the Hugging Face model `rkv1990/Unlimited-SVG`, which supports
 2048 × 2048 global inference. Both examples use `ImageOps.pad` to resize
 the long edge to 2048 pixels while preserving the aspect ratio, then center
 the image on a gray **2048 × 2048** canvas without tiling. Transparent pixels
@@ -105,7 +99,7 @@ from safetensors import safe_open
 from safetensors.torch import load_file
 from transformers import AutoModel, AutoTokenizer
 
-model_name = "baidu/Unlimited-SVG"
+model_name = "rkv1990/Unlimited-SVG"
 image_path = sys.argv[1]
 
 
@@ -237,7 +231,7 @@ Start the server in a terminal.
 VLLM_CUDNN_LIB="$PWD/.venv-svg-vllm/lib/python3.12/site-packages/nvidia/cudnn/lib"
 LD_LIBRARY_PATH="$VLLM_CUDNN_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
   CUDA_VISIBLE_DEVICES=0 VLLM_USE_V2_MODEL_RUNNER=0 TRITON_ALLOW_NON_CONSTEXPR_GLOBALS=1 \
-  .venv-svg-vllm/bin/vllm serve baidu/Unlimited-SVG \
+  .venv-svg-vllm/bin/vllm serve rkv1990/Unlimited-SVG \
   --served-model-name Unlimited-SVG --trust-remote-code \
   --no-enable-prefix-caching --mm-processor-cache-gb 0 \
   --limit-mm-per-prompt '{"image":1}' --max-model-len 32768 --max-num-seqs 1 \
@@ -306,13 +300,3 @@ Run inference in a second terminal once the server is ready.
 .venv-svg-vllm/bin/python infer_vllm.py /path/to/image.png
 ```
 
-## Citation
-
-```bibtex
-@misc{unlimitedsvg2026,
-  title  = {Unlimited SVG Works: Trace On -- Projection of Visual Worlds into SVG-Anything},
-  author = {Baidu ERNIE, Multimodal Team},
-  year   = {2026},
-  url    = {https://unlimited-svg.github.io/}
-}
-```
