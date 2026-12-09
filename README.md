@@ -173,6 +173,8 @@ same CPU model path and preprocessing, accepts an uploaded image, streams token
 output and progress over Server-Sent Events, previews the finished SVG, and
 provides a download link.
 
+![Unlimited SVG local CPU web UI](screenshot.png)
+
 The web UI requires x86-64 Linux, Python 3.12, `uv`, a local model directory,
 and enough RAM for the selected model and canvas size. When using GGUF weights,
 install `llama-mtmd-cli` from llama.cpp and keep it on `PATH`.
